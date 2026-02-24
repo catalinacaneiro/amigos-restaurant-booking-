@@ -16,8 +16,8 @@ export const Footer = () => {
           madeup.amazingresturant
         </p>
 
-      <p>Admin</p>
-      <p>Landing</p>
+      <a href="/admin"
+      className="hover:text-orange-200 transition">Admin</a>
       </div>
     </footer>
   )

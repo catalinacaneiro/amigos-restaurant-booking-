@@ -18,14 +18,13 @@ const normalizeDate = (date: Date): Date => {
   return normalizedDate;
 };
 
-
-// 
+//
 export const BookingForm = () => {
   const [name, setName] = useState<string>("");
   const [partySize, setPartySize] = useState<string>("");
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null); // 
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null); //
   const [selectedTiming, setSelectedTiming] = useState<string>("");
-  const [bookingMessage, setBookingMessage] = useState<string>(""); // ändra till API-anrop 
+  const [bookingMessage, setBookingMessage] = useState<string>(""); // ändra till API-anrop
   const [bookingError, setBookingError] = useState<boolean>(false);
   const [reservationDates, setReservationDates] = useState<ReservationDate[]>(
     () =>
@@ -38,7 +37,7 @@ export const BookingForm = () => {
       })),
   );
 
-  //hantera error-meddelande 
+  //hantera error-meddelande
   const currentReservation = useMemo(
     () =>
       reservationDates.find(
@@ -65,8 +64,8 @@ export const BookingForm = () => {
     setBookingError(false);
   };
 
-  // måste ändra handleBooking() och setReservationDates med ett API-anrom. 
-  // handleBooking är en lokal state 
+  // måste ändra handleBooking() och setReservationDates med ett API-anrom.
+  // handleBooking är en lokal state
   const handleBooking = () => {
     const parsedPartySize = Number(partySize);
 
@@ -278,10 +277,6 @@ export const BookingForm = () => {
             {bookingMessage}
           </p>
         ) : null}
-
-        <p className="text-sm text-slate-600">
-          Kalendern visas med svensk locale.
-        </p>
       </div>
     </section>
   );

@@ -1,30 +1,29 @@
-import { ReservationDate } from "gott-calendar-ui/dist/types/stories/SimpleReservationCalendar";
+export interface ReservationDate {
+  date: Date;
+  numSlots: number;
+  timings?: string[];
+}
 
-
-// datatyper för forms 
+// datatyper för forms
 interface FormData {
-    name: string; 
-    labelName: string; 
-    placeholder: string; 
-};
+  name: string;
+  labelName: string;
+  placeholder: string;
+}
 
-
-
-// Sample data från UI calendar reservationDate 
+// Sample data från UI calendar reservationDate
 export const sampleReservationDates: ReservationDate[] = [
-    {
-        date: new Date(2026, 2, 1), 
-        numSlots: 2, 
-        timings: ["18:00", "20:00"],
-    }, 
-    {
-        date: new Date(2026, 2, 15), 
-        numSlots: 2, 
-        timings: ["18:00", "20:00"],
-    },
-]; 
-
-
+  {
+    date: new Date(2026, 2, 1),
+    numSlots: 2,
+    timings: ["18:00", "20:00"],
+  },
+  {
+    date: new Date(2026, 2, 15),
+    numSlots: 2,
+    timings: ["18:00", "20:00"],
+  },
+];
 
 export const sampleFormFields: FormData[] = [
   {

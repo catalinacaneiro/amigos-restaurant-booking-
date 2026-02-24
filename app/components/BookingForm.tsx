@@ -3,7 +3,12 @@
 import { useMemo, useState } from "react";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { sv } from "date-fns/locale";
-import { sampleReservationDates } from "../models/SampleDataCalendar";
+import {
+  DEFAULT_MOCK_SLOTS,
+  DEFAULT_MOCK_TIMINGS,
+  ReservationDate,
+  sampleReservationDates,
+} from "../models/SampleDataCalendar";
 
 registerLocale("sv", sv);
 
@@ -13,60 +18,45 @@ const normalizeDate = (date: Date): Date => {
   return normalizedDate;
 };
 
-const startOfMonth = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
 
-const getAdjacentMonth = (date: Date, monthDelta: number): Date =>
-  new Date(date.getFullYear(), date.getMonth() + monthDelta, 1);
-
-export const validateDate = (date: Date): boolean => {
-  const today = normalizeDate(new Date());
-  const selectedDate = normalizeDate(date);
-
-  return (
-    selectedDate >= today &&
-    selectedDate <=
-      normalizeDate(
-        new Date(today.getFullYear(), today.getMonth() + 3, today.getDate()),
-      )
-  );
-};
-
+// 
 export const BookingForm = () => {
-  const minBookingDate = normalizeDate(new Date());
-  const maxBookingDate = normalizeDate(
-    new Date(
-      new Date().getFullYear(),
-      new Date().getMonth() + 3,
-      new Date().getDate(),
-    ),
-  );
-
   const [name, setName] = useState<string>("");
   const [partySize, setPartySize] = useState<string>("");
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null); // 
   const [selectedTiming, setSelectedTiming] = useState<string>("");
-  const [bookingMessage, setBookingMessage] = useState<string>("");
+  const [bookingMessage, setBookingMessage] = useState<string>(""); // ändra till API-anrop 
   const [bookingError, setBookingError] = useState<boolean>(false);
-
-  const availableDates = useMemo(
+  const [reservationDates, setReservationDates] = useState<ReservationDate[]>(
     () =>
-      sampleReservationDates.map((reservationDate) =>
-        normalizeDate(reservationDate.date),
-      ),
-    [],
+      sampleReservationDates.map((reservationDate) => ({
+        ...reservationDate,
+        date: new Date(reservationDate.date),
+        timings: reservationDate.timings
+          ? [...reservationDate.timings]
+          : undefined,
+      })),
   );
 
+  //hantera error-meddelande 
   const currentReservation = useMemo(
     () =>
-      sampleReservationDates.find(
+      reservationDates.find(
         (reservationDate) =>
           selectedDate &&
           normalizeDate(reservationDate.date).getTime() ===
             normalizeDate(selectedDate).getTime(),
       ),
-    [selectedDate],
+    [reservationDates, selectedDate],
   );
+
+  const timingsForSelectedDate = currentReservation?.timings?.length
+    ? currentReservation.timings
+    : DEFAULT_MOCK_TIMINGS;
+
+  const availableSlotsForSelectedDate = selectedDate
+    ? (currentReservation?.numSlots ?? DEFAULT_MOCK_SLOTS)
+    : null;
 
   const handleDateChange = (date: Date | null) => {
     setSelectedDate(date);
@@ -75,8 +65,18 @@ export const BookingForm = () => {
     setBookingError(false);
   };
 
+  // måste ändra handleBooking() och setReservationDates med ett API-anrom. 
+  // handleBooking är en lokal state 
   const handleBooking = () => {
-    if (!name.trim() || !partySize || !selectedDate || !selectedTiming) {
+    const parsedPartySize = Number(partySize);
+
+    if (
+      !name.trim() ||
+      !selectedDate ||
+      !selectedTiming ||
+      !Number.isFinite(parsedPartySize) ||
+      parsedPartySize < 1
+    ) {
       setBookingError(true);
       setBookingMessage(
         "Fyll i namn, antal personer, datum och tid innan du bokar.",
@@ -84,17 +84,55 @@ export const BookingForm = () => {
       return;
     }
 
+    const selectedDateNormalized = normalizeDate(selectedDate);
+    const availableSlots = currentReservation?.numSlots ?? DEFAULT_MOCK_SLOTS;
+
+    if (parsedPartySize > availableSlots) {
+      setBookingError(true);
+      setBookingMessage(
+        `Det finns bara ${availableSlots} platser kvar detta datum.`,
+      );
+      return;
+    }
+
+    const remainingSlots = availableSlots - parsedPartySize;
+
+    setReservationDates((previousReservations) => {
+      const existingIndex = previousReservations.findIndex(
+        (reservationDate) =>
+          normalizeDate(reservationDate.date).getTime() ===
+          selectedDateNormalized.getTime(),
+      );
+
+      if (existingIndex === -1) {
+        return [
+          ...previousReservations,
+          {
+            date: new Date(selectedDateNormalized),
+            numSlots: remainingSlots,
+            timings: [...timingsForSelectedDate],
+          },
+        ];
+      }
+
+      return previousReservations.map((reservationDate, index) =>
+        index === existingIndex
+          ? { ...reservationDate, numSlots: remainingSlots }
+          : reservationDate,
+      );
+    });
+
     setBookingError(false);
     setBookingMessage(
-      `Bokning slutförd för ${name} (${partySize} pers) ${selectedDate.toLocaleDateString("sv-SE")} kl ${selectedTiming}.`,
+      `Bokning slutförd för ${name} (${parsedPartySize} pers) ${selectedDate.toLocaleDateString("sv-SE")} kl ${selectedTiming}. Kvarvarande platser: ${remainingSlots}.`,
     );
   };
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-6">
-      <form className="mx-auto mb-6 w-full max-w-md space-y-4">
+      <form className="mx-auto mb-6 w-full max-w-md space-y-4 justify-center items-center">
         <div className="space-y-1">
-          <h1 className="">
+          <h1 className="text-center">
             Välommen! Fyll i med ditt namn och hur stort sällskapet blir
           </h1>
           <br />
@@ -132,72 +170,58 @@ export const BookingForm = () => {
       </form>
 
       <div className="mx-auto w-full max-w-md space-y-4">
-        <DatePicker
-          selected={selectedDate}
-          onChange={handleDateChange}
-          inline
-          locale="sv"
-          dateFormat="yyyy-MM-dd"
-          minDate={minBookingDate}
-          maxDate={maxBookingDate}
-          includeDates={availableDates}
-          filterDate={validateDate}
-          calendarStartDay={1}
-          renderCustomHeader={({ date, changeMonth, changeYear }) => (
-            <div className="mb-2 flex items-center justify-between gap-2 px-2">
-              {(() => {
-                const currentMonth = startOfMonth(date);
-                const minMonth = startOfMonth(minBookingDate);
-                const maxMonth = startOfMonth(maxBookingDate);
-                const prevMonthDate = getAdjacentMonth(currentMonth, -1);
-                const nextMonthDate = getAdjacentMonth(currentMonth, 1);
-                const prevDisabled = prevMonthDate < minMonth;
-                const nextDisabled = nextMonthDate > maxMonth;
-
-                return (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (prevDisabled) {
-                          return;
-                        }
-
-                        changeYear(prevMonthDate.getFullYear());
-                        changeMonth(prevMonthDate.getMonth());
-                      }}
-                      disabled={prevDisabled}
-                      className="rounded-md border px-2 py-1 text-sm disabled:opacity-40"
-                    >
-                      Föregående
-                    </button>
-                    <span className="text-sm font-medium capitalize">
-                      {date.toLocaleDateString("sv-SE", {
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (nextDisabled) {
-                          return;
-                        }
-
-                        changeYear(nextMonthDate.getFullYear());
-                        changeMonth(nextMonthDate.getMonth());
-                      }}
-                      disabled={nextDisabled}
-                      className="rounded-md border px-2 py-1 text-sm disabled:opacity-40"
-                    >
-                      Nästa
-                    </button>
-                  </>
-                );
-              })()}
-            </div>
-          )}
-        />
+        <div className="flex justify-center">
+          <DatePicker
+            selected={selectedDate}
+            onChange={handleDateChange}
+            inline
+            locale="sv"
+            dateFormat="yyyy-MM-dd"
+            calendarStartDay={1}
+            renderCustomHeader={({ date, changeMonth, changeYear }) => (
+              <div className="mb-2 flex items-center justify-between gap-2 px-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const prevDate = new Date(
+                      date.getFullYear(),
+                      date.getMonth() - 1,
+                      1,
+                    );
+                    changeYear(prevDate.getFullYear());
+                    changeMonth(prevDate.getMonth());
+                  }}
+                  className="rounded-md border px-2 py-1 text-sm"
+                  aria-label="Föregående månad"
+                >
+                  ←
+                </button>
+                <span className="text-sm font-medium capitalize">
+                  {date.toLocaleDateString("sv-SE", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextDate = new Date(
+                      date.getFullYear(),
+                      date.getMonth() + 1,
+                      1,
+                    );
+                    changeYear(nextDate.getFullYear());
+                    changeMonth(nextDate.getMonth());
+                  }}
+                  className="rounded-md border px-2 py-1 text-sm"
+                  aria-label="Nästa månad"
+                >
+                  →
+                </button>
+              </div>
+            )}
+          />
+        </div>
 
         <div className="space-y-2">
           <p className="text-sm font-medium">Valt datum</p>
@@ -205,6 +229,11 @@ export const BookingForm = () => {
             {selectedDate
               ? selectedDate.toLocaleDateString("sv-SE")
               : "Inget datum valt"}
+          </p>
+          <p className="rounded-md border px-3 py-2 text-sm">
+            {availableSlotsForSelectedDate !== null
+              ? `Lediga platser: ${availableSlotsForSelectedDate}`
+              : "Lediga platser: -"}
           </p>
         </div>
 
@@ -219,16 +248,14 @@ export const BookingForm = () => {
             id="reservation-time"
             name="reservation-time"
             className="w-full rounded-md border px-3 py-2"
-            disabled={!currentReservation?.timings?.length}
+            disabled={!selectedDate}
             value={selectedTiming}
             onChange={(event) => setSelectedTiming(event.target.value)}
           >
             <option value="">
-              {currentReservation?.timings?.length
-                ? "Välj tid"
-                : "Inga tider tillgängliga för valt datum"}
+              {selectedDate ? "Välj tid" : "Välj först ett datum"}
             </option>
-            {currentReservation?.timings?.map((timing) => (
+            {timingsForSelectedDate.map((timing) => (
               <option key={timing} value={timing}>
                 {timing}
               </option>

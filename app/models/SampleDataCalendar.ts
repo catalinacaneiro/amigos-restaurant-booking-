@@ -4,6 +4,16 @@ export interface ReservationDate {
   timings?: string[];
 }
 
+export const DEFAULT_MOCK_SLOTS = 12;
+export const DEFAULT_MOCK_TIMINGS = ["18:00", "20:00"];
+
+const createDateFromToday = (dayOffset: number): Date => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + dayOffset);
+  return date;
+};
+
 // datatyper för forms
 interface FormData {
   name: string;
@@ -14,13 +24,28 @@ interface FormData {
 // Sample data från UI calendar reservationDate
 export const sampleReservationDates: ReservationDate[] = [
   {
-    date: new Date(2026, 2, 1),
-    numSlots: 2,
+    date: createDateFromToday(1),
+    numSlots: 8,
     timings: ["18:00", "20:00"],
   },
   {
-    date: new Date(2026, 2, 15),
-    numSlots: 2,
+    date: createDateFromToday(3),
+    numSlots: 6,
+    timings: ["18:00", "20:00"],
+  },
+  {
+    date: createDateFromToday(7),
+    numSlots: 10,
+    timings: ["18:00", "20:00"],
+  },
+  {
+    date: createDateFromToday(14),
+    numSlots: 4,
+    timings: ["18:00", "20:00"],
+  },
+  {
+    date: createDateFromToday(30),
+    numSlots: 12,
     timings: ["18:00", "20:00"],
   },
 ];

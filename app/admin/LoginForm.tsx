@@ -3,19 +3,18 @@
 import { useState } from "react";
 
 type LoginFormProp = {
-  password: string;
-  setPassword: (value: string) => void;
   isLoggedIn: boolean;
   setisLoggedIn: (value: boolean) => void;
 };
 
 export const LoginForm = (props: LoginFormProp) => {
   const [message, setMessage] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
 
   const handleLogin = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (props.password !== "amigos") {
+    if (password !== "amigos") {
       setMessage("Wrong password. Try again, amigo!");
       props.setisLoggedIn(false);
     } else {
@@ -26,14 +25,16 @@ export const LoginForm = (props: LoginFormProp) => {
 
   return (
     <>
-      <form onSubmit={handleLogin}>
+      <h2 className="text-xl flex justify-self-center pb-4">Admin Login:</h2>
+      <form onSubmit={handleLogin} className="flex gap-5">
         <input
           type="text"
-          onChange={(e) => props.setPassword(e.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
+          className="bg-amber-50 text-black rounded-4xl pl-2"
         ></input>
-        <button>Login</button>
+        <button className="bg-orange-600 rounded-2xl px-2">Login</button>
       </form>
-      {message && <p>{message}</p>}
+      {message && <p className="pt-4 justify-self-center">{message}</p>}
     </>
   );
 };

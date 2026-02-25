@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useBooking } from "../contexts/BookingContext";
 import { SortingButton } from "./SortingButton";
+import { Booking } from "../models/Booking";
 
 type BookingListProps = {
   isLoggedIn: boolean;
@@ -21,6 +22,12 @@ export const BookingList = ({
   const [editedDate, setEditedDate] = useState<string>("");
   const [editedTime, setEditedTime] = useState<string>("");
 
+  // Få sorterad lista från SortingButton-komponenten:
+  const [sortedList, setSortedList] = useState<Booking[]>([]);
+  const getSortedList = (list: Booking[]) => {
+    setSortedList(list);
+  };
+  // MÅSTE FÅ OVAN LISTA ATT RENDERA ISTÄLLET FÖR STATE-LISTAN OM MAN SÖKER/SORTERAR MEN ÄNDÅ GÖRA SÅ ATT EDIT-KNAPPARNA FUNGERAR!
   return (
     <>
       <button
@@ -29,7 +36,7 @@ export const BookingList = ({
       >
         Logga ut admin
       </button>
-      <SortingButton />
+      <SortingButton sendSortedList={getSortedList} />
 
       <div className="flex flex-wrap">
         {/* Visa ett meddelande om inga bokningar finns, annars lista alla bokningar */}

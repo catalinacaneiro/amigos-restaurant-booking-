@@ -4,7 +4,11 @@ import { ChangeEvent, useState } from "react";
 import { useBooking } from "../contexts/BookingContext";
 import { Booking } from "../models/Booking";
 
-export const SortingButton = () => {
+type BookingListProps = {
+  sendSortedList: (list: Booking[]) => void;
+};
+
+export const SortingButton = (props: BookingListProps) => {
   const { state } = useBooking();
 
   const [list, setList] = useState<Booking[]>(state.bookings);
@@ -23,6 +27,7 @@ export const SortingButton = () => {
     setResult(filtered);
     setQuery(e.target.value);
     setList(sortFunction(filtered, sortBy, sort));
+    props.sendSortedList(list);
   };
 
   const sortFunction = (bookings: Booking[], sortBy: string, sort: string) => {
@@ -58,30 +63,43 @@ export const SortingButton = () => {
 
   return (
     <>
-      <div>
-        <span>Search:</span>
-        <input type="search" placeholder="Search" onChange={handleChange} />
+      <div className="flex p-3 gap-3">
+        <div>
+          <span>Search: </span>
+          <input
+            className="bg-white rounded-2xl text-black placeholder-neutral-200 pl-2 border-2 border-amber-600"
+            type="search"
+            placeholder="Search"
+            onChange={handleChange}
+          />
+        </div>
+
+        <div>
+          <span>Sort by: </span>
+          <select
+            className="bg-white rounded-2xl text-black pl-2 border-2 border-amber-600 p-0.5"
+            onChange={(e) => changeSort(e.target.value)}
+          >
+            <option value="_id">Booking ID</option>
+            <option value="date">Date</option>
+            <option value="numberOfGuests">Number of Guests</option>
+          </select>
+        </div>
+
+        <div>
+          <span>Order: </span>
+          <select
+            className="bg-white rounded-2xl text-black pl-2 border-2 border-amber-600 p-0.5"
+            onChange={(e) => changeSortBy(e.target.value)}
+          >
+            <option value="">None</option>
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
       </div>
 
-      <div>
-        <span>Sort by:</span>
-        <select onChange={(e) => changeSort(e.target.value)}>
-          <option value="_id">Booking ID</option>
-          <option value="date">Date</option>
-          <option value="numberOfGuests">Number of Guests</option>
-        </select>
-      </div>
-
-      <div>
-        <span>Order:</span>
-        <select onChange={(e) => changeSortBy(e.target.value)}>
-          <option value="">None</option>
-          <option value="asc">Ascending</option>
-          <option value="desc">Descending</option>
-        </select>
-      </div>
-
-      <div>
+      {/*      <div>
         {list.length > 0
           ? list.map((booking) => (
               <div key={booking._id}>
@@ -91,7 +109,7 @@ export const SortingButton = () => {
               </div>
             ))
           : null}
-      </div>
+      </div> */}
     </>
   );
 };

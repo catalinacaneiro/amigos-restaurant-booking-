@@ -5,5 +5,4 @@ export interface BookingResponse {
     time: string; 
     numberOfGuest: number; 
     customerId: string; 
-    
-}; 
+};

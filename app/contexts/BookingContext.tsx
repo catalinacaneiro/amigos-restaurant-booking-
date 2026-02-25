@@ -21,8 +21,30 @@ import {
   bookingReducer,
   initialState,
   BookingState,
+  BookingAction,
 } from "../reducers/bookingReducer";
 import { BookingRequest } from "../models/BookingRequest";
+
+/* const USE_MOCK = false;
+
+const mockBookings: Booking[] = [
+  {
+    _id: "1",
+    restaurantId: "abc",
+    date: "2026-02-25",
+    time: "18:00",
+    numberOfGuests: 4,
+    customerId: "cust1",
+  },
+  {
+    _id: "2",
+    restaurantId: "abc",
+    date: "2026-02-26",
+    time: "21:00",
+    numberOfGuests: 2,
+    customerId: "cust2",
+  },
+]; */
 
 /* ========= CONTEXT TYPE ========= */
 
@@ -31,6 +53,7 @@ interface BookingContextType {
   createBookingHandler: (booking: BookingRequest) => Promise<void>;
   updateBookingHandler: (booking: Booking) => Promise<void>;
   deleteBookingHandler: (id: string) => Promise<void>;
+  dispatch: React.Dispatch<BookingAction>;
 }
 
 const BookingContext = createContext<BookingContextType>(
@@ -50,6 +73,19 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     };
     fetchData();
   }, []);
+
+  /*   useEffect(() => {
+    const loadBookings = async () => {
+      if (USE_MOCK) {
+        dispatch({ type: "SET_BOOKINGS", payload: mockBookings });
+      } else {
+        const data = await getRestaurantBookings(RESTAURANT_ID);
+        dispatch({ type: "SET_BOOKINGS", payload: data });
+      }
+    };
+
+    loadBookings();
+  }, []); */
 
   /* ========= HANDLERS ========= */
 
@@ -82,6 +118,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         createBookingHandler,
         updateBookingHandler,
         deleteBookingHandler,
+        dispatch,
       }}
     >
       {children}
@@ -94,7 +131,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 export const useBooking = () => {
   const context = useContext(BookingContext);
   if (!context) {
-    throw new Error("useBooking must be used inside BookingProvider");
+    throw new Error("useBooking måste användas i BookingProvider");
   }
   return context;
 };

@@ -2,10 +2,12 @@ import { Booking } from "../models/Booking";
 
 /* ========= STATE ========= */
 
+// Beskriver hur vår globala booking-state ska se ut
 export interface BookingState {
   bookings: Booking[];
 }
 
+// Startvärdet för reducern (inga bokningar när appen startar)
 export const initialState: BookingState = {
   bookings: [],
 };

@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { sv } from "date-fns/locale";
-import { createBooking, RESTAURANT_ID } from "../services/apiService";
+import { RESTAURANT_ID } from "../services/apiService";
 import { BookingRequest } from "../models/BookingRequest";
+import { useBooking } from "../contexts/BookingContext";
+import TablesLogic from "../services/totalTablesService";
 
 registerLocale("sv", sv);
 
 export const BookingForm = () => {
+  const { state, createBookingHandler } = useBooking(); // createBookingHandler ist för dispatch, funkade ej med dispatch
   const [name, setName] = useState<string>("");
   const [lastname, setLastname] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -19,8 +22,11 @@ export const BookingForm = () => {
   const [bookingMessage, setBookingMessage] = useState<string>("");
   const [bookingError, setBookingError] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const messageRef = useRef<HTMLDivElement | null>(null);
+  const hasMessage = Boolean(bookingMessage);
 
-  const AVAILABLE_TIMES = ["18:00", "20:00"];
+  const AVAILABLE_TIMES = ["18:00", "21:00"]; // ändrat från 20 till 21
 
   const handleDateChange = (date: Date | null) => {
     setSelectedDate(date);
@@ -29,9 +35,25 @@ export const BookingForm = () => {
     setBookingError(false);
   };
 
+  useEffect(() => {
+    if (selectedDate && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selectedDate]);
+
+  useEffect(() => {
+    if (bookingMessage && messageRef.current) {
+      messageRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [bookingMessage]);
+
   const handleBooking = async () => {
     const parsedPartySize = Number(partySize);
 
+    //validering av bokningen
     if (
       !name.trim() ||
       !lastname.trim() ||
@@ -43,9 +65,7 @@ export const BookingForm = () => {
       parsedPartySize < 1
     ) {
       setBookingError(true);
-      setBookingMessage(
-        "Fyll i namn, efternamn, email, telefon, antal personer, datum och tid innan du bokar.",
-      );
+      setBookingMessage("Vänligen fyll i alla fält.");
       return;
     }
 
@@ -57,10 +77,10 @@ export const BookingForm = () => {
       time: selectedTiming,
       numberOfGuests: parsedPartySize,
       customer: {
-        name: name,
-        lastname: lastname,
-        email: email,
-        phone: phone,
+        name,
+        lastname,
+        email,
+        phone,
       },
     };
 
@@ -69,12 +89,31 @@ export const BookingForm = () => {
       setBookingError(false);
       setBookingMessage("");
 
-      const booking = await createBooking(bookingRequest);
+      //kollar om det finns lediga bord
+      const canBookTable = TablesLogic(
+        state.bookings,
+        formattedDate,
+        parsedPartySize,
+        selectedTiming,
+      );
+
+      if (!canBookTable) {
+        setBookingError(true);
+        setBookingMessage(
+          "Tyvärr finns det inte lediga bord, vänligen välj en annan tid eller dag.",
+        );
+        return;
+      }
+
+      await createBookingHandler(bookingRequest);
 
       setBookingMessage(
-        `Bokning slutförd för ${booking.numberOfGuests} pers ${booking.date} kl ${booking.time}.`,
+        `Bokning slutförd för ${parsedPartySize} pers ${formattedDate} kl ${selectedTiming}. ` +
+          "Kika i din mail för bekräftelse. Vid avbokning, maila oss och ange bokningsnummer du får i samband med din bokning.",
       );
       setBookingError(false);
+
+      //nollställer form
 
       setName("");
       setLastname("");
@@ -164,9 +203,11 @@ export const BookingForm = () => {
         </div>
       </div>
 
-     
       {selectedDate && (
-        <form className="mx-auto mt-8 mb-6 w-full max-w-md space-y-4">
+        <form
+          ref={formRef}
+          className="mx-auto mt-8 mb-6 w-full max-w-md space-y-4 transition-all duration-300 ease-out opacity-100 translate-y-0"
+        >
           <h2 className="text-center font-semibold">Fyll i dina uppgifter</h2>
 
           <div className="space-y-1">
@@ -261,16 +302,24 @@ export const BookingForm = () => {
           >
             {isLoading ? "Bokar..." : "Boka"}
           </button>
-
-          {bookingMessage ? (
-            <p
-              className={`rounded-md border px-3 py-2 text-sm ${bookingError ? "text-red-700" : "text-green-700"}`}
-            >
-              {bookingMessage}
-            </p>
-          ) : null}
         </form>
       )}
+
+      <div
+        ref={messageRef}
+        className={`mx-auto mt-4 w-full max-w-md overflow-hidden transition-[max-height,transform] duration-300 ease-out ${
+          hasMessage ? "max-h-40 translate-y-0" : "max-h-0 -translate-y-2"
+        }`}
+        aria-live="polite"
+      >
+        {hasMessage ? (
+          <p
+            className={`rounded-md border px-3 py-2 text-sm ${bookingError ? "text-red-700" : "text-green-700"}`}
+          >
+            {bookingMessage}
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 };

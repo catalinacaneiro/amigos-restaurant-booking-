@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useBooking } from "../contexts/BookingContext";
+import { SortingButton } from "./SortingButton";
 
 type BookingListProps = {
   isLoggedIn: boolean;
@@ -24,10 +25,11 @@ export const BookingList = ({
     <>
       <button
         onClick={() => setisLoggedIn(false)}
-        className="bg-amber-600 rounded-2xl px-4 py-2 mb-4"
+        className="bg-amber-600 rounded-2xl px-4 py-2 m-4"
       >
         Logga ut admin
       </button>
+      <SortingButton />
 
       <div className="flex flex-wrap">
         {/* Visa ett meddelande om inga bokningar finns, annars lista alla bokningar */}

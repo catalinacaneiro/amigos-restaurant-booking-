@@ -136,7 +136,7 @@ export const BookingForm = () => {
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-6">
-      {/* KALENDERN - FÖRST */}
+      
       <div className="mx-auto w-full max-w-md space-y-4">
         <h1 className="text-center mb-4">Välj ett datum för din bokning</h1>
 

@@ -1,27 +1,44 @@
-"use client"
+"use client";
 
-import { LandingPage } from "./LandingPage"
-import { Footer } from "./Footer"
+import Image from "next/image";
+import Link from "next/link";
 
 export const Header = () => {
-    return (
-         <header className="w-screen bg-orange-800 text-white shadow-md">
-      <div className="py-5 px-10 flex justify-between items-center relative z-20">
-        <h1 className="text-3xl font-bold">The Amazing Resturant</h1>
+  return (
+    <header className="w-full bg-orange-800 text-white shadow-md">
+      <div
+        style={{ fontFamily: "var(--font-oswald-sans)" }}
+        className="py-10 px-15 flex justify-start items-center relative z-20"
+      >
+        <h1
+          style={{ fontFamily: "var(--font-galindo-font)" }}
+          className="flex items-center gap-2 text-left text-5xl font-bold text-amber-100"
+        >
+          Taqueria
+          <Image
+            src="/mexican-3-svgrepo-com.svg"
+            alt="Mexikansk logga"
+            width={28}
+            height={28}
+            priority
+          />
+        </h1>
 
-        <nav className="space-x-5 text-xl font-semibold">
-          <a href="/"
-          className="hover:text-orange-200 transition">
+        <nav className="absolute right-10 flex items-center gap-8 text-xl font-semibold">
+          <Link
+            href="/"
+            className="hover:text-orange-200 transition justify-between text-amber-100"
+          >
             Hem
-          </a>
-          <a href="/booking"
-          className="hover:text-orange-200 transition">
+          </Link>
+          <Link
+            href="/booking"
+            className="hover:text-orange-200 transition text-amber-100"
+          >
             Boka
-          </a>
+          </Link>
         </nav>
       </div>
-    
     </header>
-    )
-}
-
+  );
+};

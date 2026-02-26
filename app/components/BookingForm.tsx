@@ -135,9 +135,11 @@ export const BookingForm = () => {
   };
 
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-6">
-      
-      <div className="mx-auto w-full max-w-md space-y-4">
+    <section className="w-full min-h-full bg-orange-800 px-4 py-6 text-amber-100 sm:px-6 sm:py-8 lg:px-8 *:">
+      <div
+        style={{ fontFamily: "var(--font-oswald-sans)" }}
+        className="mx-auto w-full max-w-md space-y-4"
+      >
         <h1 className="text-center mb-4">Välj ett datum för din bokning</h1>
 
         <div className="flex justify-center">

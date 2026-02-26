@@ -1,9 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useBooking } from "../contexts/BookingContext";
 import { SortingButton } from "./SortingButton";
 import { Booking } from "../models/Booking";
+import {
+  getCustomerById,
+  getRestaurantBookings,
+  RESTAURANT_ID,
+} from "../services/apiService";
+
+type BookingWithCustomer = Booking & {
+  customer?: {
+    name: string;
+    lastname: string;
+    email: string;
+    phone: string;
+  };
+};
 
 type BookingListProps = {
   isLoggedIn: boolean;
@@ -14,7 +28,8 @@ export const BookingList = ({
   isLoggedIn,
   setisLoggedIn,
 }: BookingListProps) => {
-  const { state, updateBookingHandler, deleteBookingHandler } = useBooking();
+  const { state, dispatch, updateBookingHandler, deleteBookingHandler } =
+    useBooking();
 
   // States för redigering av datum, tid, gäster
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -24,9 +39,39 @@ export const BookingList = ({
 
   // Få sorterad lista från SortingButton-komponenten:
   const [sortedList, setSortedList] = useState<Booking[]>([]);
+
+  useEffect(() => {
+    const fetchBookingsWithCustomer = async () => {
+      const bookings = await getRestaurantBookings(RESTAURANT_ID);
+
+      // Lägg till customer lokalt
+      const bookingsWithCustomer: BookingWithCustomer[] = await Promise.all(
+        bookings.map(async (b) => {
+          const customer = await getCustomerById(b.customerId);
+          return { ...b, customer };
+        }),
+      );
+
+      dispatch({ type: "SET_BOOKINGS", payload: bookingsWithCustomer });
+    };
+
+    fetchBookingsWithCustomer();
+  }, [dispatch]);
+
   const getSortedList = (list: Booking[]) => {
     setSortedList(list);
   };
+
+  const listToRender: BookingWithCustomer[] =
+    sortedList.length > 0
+      ? sortedList
+      : (state.bookings as BookingWithCustomer[]);
+
+  useEffect(() => {
+    if (sortedList.length > 0) {
+      setSortedList([...state.bookings]);
+    }
+  }, [state.bookings]);
   // MÅSTE FÅ OVAN LISTA ATT RENDERA ISTÄLLET FÖR STATE-LISTAN OM MAN SÖKER/SORTERAR MEN ÄNDÅ GÖRA SÅ ATT EDIT-KNAPPARNA FUNGERAR!
   return (
     <>
@@ -38,18 +83,18 @@ export const BookingList = ({
       </button>
       <SortingButton sendSortedList={getSortedList} />
 
-      <div className="flex flex-wrap">
+      <div className="flex flex-wrap items-center justify-center w-full">
         {/* Visa ett meddelande om inga bokningar finns, annars lista alla bokningar */}
-        {state.bookings.length === 0 ? (
+        {listToRender.length === 0 ? (
           <p>Inga bokningar hittades.</p>
         ) : (
-          state.bookings.map((b) => {
+          listToRender.map((b) => {
             const isEditing = editingId === b._id;
 
             return (
               <div
                 key={b._id}
-                className="flex flex-col w-1/4 gap-1 p-5 border-2 m-2 border-amber-600"
+                className="flex flex-col w-80 gap-1 p-5 border-2 m-2 border-amber-600 overflow-auto min-w-min"
               >
                 {isEditing ? (
                   <>
@@ -59,6 +104,7 @@ export const BookingList = ({
                     <input
                       type="number"
                       min={1}
+                      max={6}
                       value={editedGuests}
                       onChange={(e) => setEditedGuests(Number(e.target.value))}
                       className="border p-1"
@@ -91,6 +137,21 @@ export const BookingList = ({
                           time: editedTime,
                         });
 
+                        if (sortedList.length > 0) {
+                          const updatedList = sortedList.map((booking) =>
+                            booking._id === b._id
+                              ? {
+                                  ...booking,
+                                  numberOfGuests: editedGuests,
+                                  date: editedDate,
+                                  time: editedTime,
+                                }
+                              : booking,
+                          );
+
+                          setSortedList(updatedList);
+                        }
+
                         setEditingId(null);
                       }}
                       className="bg-green-600 text-white rounded-2xl px-3 py-1 mt-2"
@@ -104,7 +165,11 @@ export const BookingList = ({
 
                     <ul>
                       <li>Booking ID: {b._id}</li>
-                      <li>Customer ID: {b.customerId}</li>
+                      <li>
+                        Customer: {b.customer?.name} {b.customer?.lastname}
+                      </li>
+                      <li>Email: {b.customer?.email}</li>
+                      <li>Phone: {b.customer?.phone}</li>
                       <li>Date: {b.date}</li>
                       <li>Time: {b.time}</li>
                       <li>Number of Guests: {b.numberOfGuests}</li>
@@ -123,7 +188,15 @@ export const BookingList = ({
                     </button>
 
                     <button
-                      onClick={() => deleteBookingHandler(b._id)}
+                      onClick={() => {
+                        const confirmed = window.confirm(
+                          "Är du säker på att du vill avboka denna bokning?",
+                        );
+
+                        if (confirmed) {
+                          deleteBookingHandler(b._id);
+                        }
+                      }}
                       className="bg-red-600 text-white rounded-2xl px-3 py-1 mt-2"
                     >
                       Cancel booking

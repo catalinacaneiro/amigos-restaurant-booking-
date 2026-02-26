@@ -19,15 +19,18 @@ export const SortingButton = (props: BookingListProps) => {
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const filtered = state.bookings.filter((booking) => {
-      if (e.target.value === "") return state.bookings;
-      return booking["_id"]
-        .toLowerCase()
-        .includes(e.target.value.toLowerCase());
+      if (e.target.value === "") return true;
+
+      return booking._id.toLowerCase().includes(e.target.value.toLowerCase());
     });
-    setResult(filtered);
+
+    const sorted = sortFunction(filtered, sortBy, sort);
+
     setQuery(e.target.value);
-    setList(sortFunction(filtered, sortBy, sort));
-    props.sendSortedList(list);
+    setResult(filtered);
+    setList(sorted);
+
+    props.sendSortedList(sorted);
   };
 
   const sortFunction = (bookings: Booking[], sortBy: string, sort: string) => {
@@ -44,26 +47,30 @@ export const SortingButton = (props: BookingListProps) => {
   };
 
   const changeSort = (newSort: string) => {
-    setSort(sort);
-    setList(
-      result.length === 0
-        ? sortFunction(state.bookings, sortBy, newSort)
-        : sortFunction(result, sortBy, newSort),
-    );
+    setSort(newSort);
+
+    const baseList = result.length === 0 ? state.bookings : result;
+
+    const sorted = sortFunction(baseList, sortBy, newSort);
+
+    setList(sorted);
+    props.sendSortedList(sorted);
   };
 
   const changeSortBy = (newSortBy: string) => {
     setSortBy(newSortBy);
-    setList(
-      !result
-        ? sortFunction(state.bookings, newSortBy, sort)
-        : sortFunction(result, newSortBy, sort),
-    );
+
+    const baseList = result.length === 0 ? state.bookings : result;
+
+    const sorted = sortFunction(baseList, newSortBy, sort);
+
+    setList(sorted);
+    props.sendSortedList(sorted);
   };
 
   return (
     <>
-      <div className="flex p-3 gap-3">
+      <div className="flex flex-wrap p-3 gap-3">
         <div>
           <span>Search: </span>
           <input

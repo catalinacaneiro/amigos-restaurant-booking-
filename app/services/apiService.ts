@@ -1,5 +1,6 @@
 import { Booking } from "../models/Booking";
 import { BookingRequest } from "../models/BookingRequest";
+import { Customer } from "../models/Customer";
 
 const BASE_URL = "https://school-restaurant-api.azurewebsites.net";
 export const RESTAURANT_ID = "6996e4db1f79230601108da8"; 
@@ -78,4 +79,17 @@ export const updateBooking = async (
   );
 
   return handleResponse<Booking>(response);
+};
+
+/**
+ * Hämta en kund via ID
+ */
+export const getCustomerById = async (
+  customerId: string
+): Promise<Customer> => {
+  const response = await fetch(
+    `${BASE_URL}/customer/${customerId}`
+  );
+
+  return handleResponse<Customer>(response);
 };

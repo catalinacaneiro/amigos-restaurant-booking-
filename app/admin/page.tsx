@@ -17,7 +17,9 @@ const Admin = () => {
     );
   } else {
     return (
-      <BookingList isLoggedIn={isLoggedIn} setisLoggedIn={setIsLoggedIn} />
+      <div className="flex-col min-h-screen flex items-center justify-center bg-white">
+        <BookingList isLoggedIn={isLoggedIn} setisLoggedIn={setIsLoggedIn} />
+      </div>
     );
   }
 };

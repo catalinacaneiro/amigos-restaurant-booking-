@@ -15,6 +15,7 @@ import {
   updateBooking,
   deleteBooking,
   RESTAURANT_ID,
+  getCustomerById,
 } from "../services/apiService";
 
 import {
@@ -25,31 +26,11 @@ import {
 } from "../reducers/bookingReducer";
 import { BookingRequest } from "../models/BookingRequest";
 
-/* const USE_MOCK = false;
-
-const mockBookings: Booking[] = [
-  {
-    _id: "1",
-    restaurantId: "abc",
-    date: "2026-02-25",
-    time: "18:00",
-    numberOfGuests: 4,
-    customerId: "cust1",
-  },
-  {
-    _id: "2",
-    restaurantId: "abc",
-    date: "2026-02-26",
-    time: "21:00",
-    numberOfGuests: 2,
-    customerId: "cust2",
-  },
-]; */
-
 /* ========= CONTEXT TYPE ========= */
 
 interface BookingContextType {
   state: BookingState;
+  getBookingsHandler: () => Promise<void>;
   createBookingHandler: (booking: BookingRequest) => Promise<void>;
   updateBookingHandler: (booking: Booking) => Promise<void>;
   deleteBookingHandler: (id: string) => Promise<void>;
@@ -65,29 +46,25 @@ const BookingContext = createContext<BookingContextType>(
 export const BookingProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(bookingReducer, initialState);
 
+  /* ========= HANDLERS ========= */
+
+  const getBookingsHandler = async () => {
+    const bookings = await getRestaurantBookings(RESTAURANT_ID);
+
+    const bookingWithCustomer = await Promise.all(
+      bookings.map(async (b) => {
+        const customer = await getCustomerById(b.customerId);
+        return { ...b, customer };
+      }),
+    );
+
+    dispatch({ type: "SET_BOOKINGS", payload: bookingWithCustomer });
+  };
+
   /* Load bookings */
   useEffect(() => {
-    const fetchData = async () => {
-      const data = await getRestaurantBookings(RESTAURANT_ID);
-      dispatch({ type: "SET_BOOKINGS", payload: data });
-    };
-    fetchData();
+    getBookingsHandler();
   }, []);
-
-  /*   useEffect(() => {
-    const loadBookings = async () => {
-      if (USE_MOCK) {
-        dispatch({ type: "SET_BOOKINGS", payload: mockBookings });
-      } else {
-        const data = await getRestaurantBookings(RESTAURANT_ID);
-        dispatch({ type: "SET_BOOKINGS", payload: data });
-      }
-    };
-
-    loadBookings();
-  }, []); */
-
-  /* ========= HANDLERS ========= */
 
   const createBookingHandler = async (booking: BookingRequest) => {
     const created = await createBooking(booking);
@@ -115,6 +92,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     <BookingContext.Provider
       value={{
         state,
+        getBookingsHandler,
         createBookingHandler,
         updateBookingHandler,
         deleteBookingHandler,

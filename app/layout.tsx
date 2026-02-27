@@ -5,11 +5,10 @@ import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { BookingProvider } from "./contexts/BookingContext";
 
-
 const galindoFont = Galindo({
   variable: "--font-galindo-font",
   subsets: ["latin"],
-  weight: "400"
+  weight: "400",
 });
 
 const oswalsSans = Oswald({
@@ -42,10 +41,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${oswalsSans.variable} ${galindoFont.variable} antialiased min-h-screen flex flex-col`}
       >
-        <div style={{fontFamily: "var(--font-galindo-font"}}>
+        <div style={{ fontFamily: "var(--font-galindo-font" }}>
           <Header />
         </div>
-        <main className="flex-1">
+        <main className="flex-1 flex flex-col">
           <BookingProvider>{children}</BookingProvider>
         </main>
         <Footer />

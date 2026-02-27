@@ -8,7 +8,7 @@ export const Header = () => {
     <header className="w-full bg-orange-800 text-white shadow-md">
       <div
         style={{ fontFamily: "var(--font-oswald-sans)" }}
-        className="py-10 px-15 flex justify-start items-center relative z-20"
+        className="py-6 px-8 flex justify-start items-center relative z-20"
       >
         <h1
           style={{ fontFamily: "var(--font-galindo-font)" }}

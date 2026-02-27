@@ -72,12 +72,12 @@ export const BookingList = ({
       setSortedList([...state.bookings]);
     }
   }, [state.bookings]);
-  // MÅSTE FÅ OVAN LISTA ATT RENDERA ISTÄLLET FÖR STATE-LISTAN OM MAN SÖKER/SORTERAR MEN ÄNDÅ GÖRA SÅ ATT EDIT-KNAPPARNA FUNGERAR!
+
   return (
     <>
       <button
         onClick={() => setisLoggedIn(false)}
-        className="bg-amber-600 rounded-2xl px-4 py-2 m-4"
+        className="bg-orange-800 rounded-2xl px-4 py-2 m-4 border-2 border-amber-100"
       >
         Logga ut admin
       </button>
@@ -94,7 +94,7 @@ export const BookingList = ({
             return (
               <div
                 key={b._id}
-                className="flex flex-col w-80 gap-1 p-5 border-2 m-2 border-amber-600 overflow-auto min-w-min"
+                className="flex flex-col w-80 gap-1 p-5 rounded-2xl border-2 m-2 bg-orange-800 border-amber-100 overflow-auto min-w-min"
               >
                 {isEditing ? (
                   <>

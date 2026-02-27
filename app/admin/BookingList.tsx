@@ -165,11 +165,7 @@ export const BookingList = ({
 
                     <ul>
                       <li>Booking ID: {b._id}</li>
-                      <li>
-                        Customer: {b.customer?.name} {b.customer?.lastname}
-                      </li>
-                      <li>Email: {b.customer?.email}</li>
-                      <li>Phone: {b.customer?.phone}</li>
+                      <li>Customer ID: {b.customerId}</li>
                       <li>Date: {b.date}</li>
                       <li>Time: {b.time}</li>
                       <li>Number of Guests: {b.numberOfGuests}</li>

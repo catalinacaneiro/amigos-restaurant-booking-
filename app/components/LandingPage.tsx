@@ -8,7 +8,7 @@ export const LandingPage = () => {
 
   return (
     <section
-      className="w-full min-h-screen bg-center bg-cover bg-no-repeat flex items-center justify-center px-4"
+      className="w-full h-full bg-center bg-cover bg-no-repeat flex items-center justify-center px-4"
       style={{ backgroundImage: `url(${imageUrl})` }}
     >
       <div className="flex max-w-2xl flex-col items-center gap-8 text-center">

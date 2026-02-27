@@ -4,7 +4,7 @@ import BookingForm from "../components/BookingForm";
 
 export const Booking = () => {
   return (
-    <div>
+    <div className="flex min-h-full flex-1 flex-col">
       <BookingForm />
     </div>
   );

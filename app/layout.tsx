@@ -39,11 +39,9 @@ export default function RootLayout({
   return (
     <html lang="sv">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${oswalsSans.variable} ${galindoFont.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} ${oswalsSans.variable} ${galindoFont.variable} antialiased min-h-dvh flex flex-col`}
       >
-        <div style={{ fontFamily: "var(--font-galindo-font" }}>
-          <Header />
-        </div>
+        <Header />
         <main className="flex-1 flex flex-col">
           <BookingProvider>{children}</BookingProvider>
         </main>

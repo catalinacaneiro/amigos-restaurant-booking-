@@ -2,7 +2,7 @@
 
 export const Footer = () => {
   return (
-    <footer className="mt-auto w-full bg-orange-800 text-white shadow-md">
+    <footer className="w-full bg-orange-800 text-white shadow-md">
       <div
         style={{ fontFamily: "var(--font-oswald-sans)" }}
         className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-3 px-4 py-6 text-center sm:px-6 md:flex-row md:gap-10 md:text-left"

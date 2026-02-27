@@ -25,14 +25,18 @@ export const LoginForm = (props: LoginFormProp) => {
 
   return (
     <>
-      <h2 className="text-xl flex justify-self-center pb-4">Admin Login:</h2>
+      <h2 className="text-xl flex justify-self-center pb-4 text-amber-100">
+        Admin Login:
+      </h2>
       <form onSubmit={handleLogin} className="flex gap-5">
         <input
           type="text"
           onChange={(e) => setPassword(e.target.value)}
           className="bg-amber-50 text-black rounded-4xl pl-2"
         ></input>
-        <button className="bg-orange-600 rounded-2xl px-2">Login</button>
+        <button className="bg-green-950 rounded-2xl px-2 text-amber-100">
+          Login
+        </button>
       </form>
       {message && <p className="pt-4 justify-self-center">{message}</p>}
     </>

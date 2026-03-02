@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Galindo, Geist, Geist_Mono, Oswald } from "next/font/google";
 import "./globals.css";
+import { Header } from "./components/Header";
+import { Footer } from "./components/Footer";
+import { BookingProvider } from "./contexts/BookingContext";
+
+const galindoFont = Galindo({
+  variable: "--font-galindo-font",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const oswalsSans = Oswald({
+  variable: "--font-oswald-sans",
+  subsets: ["latin"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,11 +37,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="sv">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${oswalsSans.variable} ${galindoFont.variable} antialiased min-h-dvh flex flex-col`}
       >
-        {children}
+        <Header />
+        <main className="flex-1 flex flex-col">
+          <BookingProvider>{children}</BookingProvider>
+        </main>
+        <Footer />
       </body>
     </html>
   );
